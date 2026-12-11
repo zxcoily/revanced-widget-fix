@@ -9,7 +9,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -o ReVancedLiquidGlassWidget.zip
+        run: for f in *.zip; do unzip -o "$f"; done
+      - name: Use Google Maven Mirror
+        working-directory: ReVancedLiquidGlassWidget
+        run: python3 -c 'p="settings.gradle.kts"; s=open(p).read().replace("mavenCentral()", "maven { url = uri(\"https://maven-central.storage-download.googleapis.com/maven2/\") }"); open(p,"w").write(s)'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,10 +22,9 @@ jobs:
           gradle-version: 8.10.2
       - name: Build Debug APK
         working-directory: ReVancedLiquidGlassWidget
-        run: gradle assembleDebug
+        run: gradle assembleDebug --max-workers=2
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ReVancedLiquidGlassWidget-APK
           path: ReVancedLiquidGlassWidget/app/build/outputs/apk/debug/app-debug.apk
-          
